@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSlug } from "@/server/utils/slug";
+import { createSlug, normalizeLookupSlug } from "@/server/utils/slug";
 import {
   articleTransitionSchema,
   createArticleSchema,
@@ -22,6 +22,19 @@ describe("createSlug", () => {
   it("generates fallback slug for punctuation-only input", () => {
     const slug = createSlug("!!!", "news");
     expect(slug.startsWith("news-")).toBe(true);
+  });
+});
+
+describe("normalizeLookupSlug", () => {
+  it("decodes percent-encoded Unicode Nepali slugs and normalizes to NFC lowercase", () => {
+    const slug = "nepos-norway-को-छैटौँ-साधारण-सभा-सम्पन्न";
+    const encoded = encodeURIComponent(slug);
+    expect(normalizeLookupSlug(encoded)).toBe(slug);
+    expect(normalizeLookupSlug(`  ${slug.normalize("NFD")}  `)).toBe(slug);
+  });
+
+  it("handles malformed percent sequences gracefully", () => {
+    expect(normalizeLookupSlug("Test-%E0%A4-Slug")).toBe("test-%e0%a4-slug");
   });
 });
 

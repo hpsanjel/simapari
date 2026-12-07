@@ -2,6 +2,7 @@ import "server-only";
 
 import { connectToDatabase } from "@/lib/mongodb/connection";
 import { CategoryModel, TagModel } from "@/lib/mongodb/models";
+import { normalizeLookupSlug } from "@/server/utils/slug";
 
 export interface PublicCategoryRecord {
   id: string;
@@ -70,8 +71,12 @@ export async function findCategoryBySlug(
   slug: string
 ): Promise<PublicCategoryRecord | null> {
   await connectToDatabase();
+  const normalizedSlug = normalizeLookupSlug(slug);
+  if (!normalizedSlug) {
+    return null;
+  }
   const doc = await CategoryModel.findOne({
-    slug: slug.toLowerCase(),
+    slug: normalizedSlug,
     isActive: true,
   }).lean<CategoryLean | null>();
 
@@ -82,8 +87,12 @@ export async function findTagBySlug(
   slug: string
 ): Promise<PublicTagRecord | null> {
   await connectToDatabase();
+  const normalizedSlug = normalizeLookupSlug(slug);
+  if (!normalizedSlug) {
+    return null;
+  }
   const doc = await TagModel.findOne({
-    slug: slug.toLowerCase(),
+    slug: normalizedSlug,
   }).lean<TagLean | null>();
 
   if (!doc) {

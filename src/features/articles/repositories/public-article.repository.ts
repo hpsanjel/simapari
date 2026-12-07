@@ -3,6 +3,7 @@ import "server-only";
 import type { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb/connection";
 import { ArticleModel } from "@/lib/mongodb/models";
+import { normalizeLookupSlug } from "@/server/utils/slug";
 import {
   mapToEditorialArticle,
   mapToPublicArticleDetail,
@@ -162,9 +163,13 @@ export async function findPublishedArticleBySlug(
   slug: string
 ): Promise<PublicArticleDetail | null> {
   await connectToDatabase();
+  const normalizedSlug = normalizeLookupSlug(slug);
+  if (!normalizedSlug) {
+    return null;
+  }
 
   const doc = await ArticleModel.findOne({
-    slug,
+    slug: normalizedSlug,
     ...buildPublishedFilter(),
   })
     .populate("category", "name slug accentColor")
@@ -301,8 +306,12 @@ export async function incrementPublishedArticleViewBySlug(
   slug: string
 ): Promise<boolean> {
   await connectToDatabase();
+  const normalizedSlug = normalizeLookupSlug(slug);
+  if (!normalizedSlug) {
+    return false;
+  }
   const result = await ArticleModel.updateOne(
-    { slug, ...buildPublishedFilter() },
+    { slug: normalizedSlug, ...buildPublishedFilter() },
     { $inc: { views: 1 } }
   );
   return result.modifiedCount > 0;

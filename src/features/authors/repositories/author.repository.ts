@@ -2,6 +2,7 @@ import "server-only";
 
 import { connectToDatabase } from "@/lib/mongodb/connection";
 import { AuthorModel, ArticleModel } from "@/lib/mongodb/models";
+import { normalizeLookupSlug } from "@/server/utils/slug";
 import type { AuthorSummary } from "@/types/editorial";
 
 interface AuthorLean {
@@ -18,9 +19,13 @@ export async function findAuthorBySlug(
   slug: string
 ): Promise<AuthorSummary | null> {
   await connectToDatabase();
+  const normalizedSlug = normalizeLookupSlug(slug);
+  if (!normalizedSlug) {
+    return null;
+  }
 
   const doc = await AuthorModel.findOne({
-    slug: slug.toLowerCase(),
+    slug: normalizedSlug,
     isActive: true,
   }).lean<AuthorLean | null>();
 

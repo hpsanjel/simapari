@@ -4,6 +4,7 @@ import { recordArticleView } from "@/features/articles/services/public-article.s
 import { checkRateLimit, getClientIp } from "@/server/utils/rate-limit";
 import { AppError, RateLimitError } from "@/server/utils/errors";
 import { handleApiError, ok } from "@/server/utils/api-response";
+import { normalizeLookupSlug } from "@/server/utils/slug";
 
 const slugSchema = z.string().trim().min(1).max(200);
 
@@ -13,7 +14,7 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
-    const parsed = slugSchema.safeParse(id);
+    const parsed = slugSchema.safeParse(normalizeLookupSlug(id));
 
     if (!parsed.success) {
       throw new AppError("Invalid article identifier", 400, "INVALID_SLUG");
