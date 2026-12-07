@@ -60,7 +60,7 @@ export default function DesignSystemPage() {
       </Suspense>
       <header className="border-b border-rule-hairline bg-background">
         <EditorialContainer className="flex flex-wrap items-center justify-between gap-4 py-4">
-          <BrandLogo variant="masthead" showTagline />
+          <BrandLogo variant="masthead" />
 
           <div className="flex flex-wrap items-center gap-3">
             <SearchBar className="hidden md:flex" />

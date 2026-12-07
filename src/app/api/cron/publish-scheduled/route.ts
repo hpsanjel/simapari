@@ -4,7 +4,7 @@ import { promoteDueScheduledArticles } from "@/features/articles/repositories/pu
 import { requireSession } from "@/server/auth/guards";
 import { handleApiError, ok } from "@/server/utils/api-response";
 
-export async function POST(request: NextRequest) {
+async function runScheduledPublish(request: NextRequest) {
   try {
     const cronSecret = process.env.CRON_SECRET;
     const authHeader = request.headers.get("authorization");
@@ -24,4 +24,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     return handleApiError(error);
   }
+}
+
+export async function GET(request: NextRequest) {
+  return runScheduledPublish(request);
+}
+
+export async function POST(request: NextRequest) {
+  return runScheduledPublish(request);
 }

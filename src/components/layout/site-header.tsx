@@ -96,7 +96,7 @@ export function SiteHeader({
       </div>
 
       <EditorialContainer className="flex items-center justify-between gap-4 py-3.5">
-        <BrandLogo variant="masthead" showTagline />
+        <BrandLogo variant="masthead" />
 
         <div className="flex items-center gap-2">
           <SearchBar

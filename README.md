@@ -67,7 +67,7 @@ All uploaded assets are placed under a dedicated root namespace (`CLOUDINARY_ROO
    - `CLOUDINARY_ROOT_FOLDER` — `simapari`
 
 2. **Scheduled Publishing Cron:**
-   - [vercel.json](file:///Users/hariprasadsanjel/Web%20Development/simapari/vercel.json) invokes `/api/cron/publish-scheduled` every 5 minutes to publish due scheduled stories.
+   - [vercel.json](vercel.json) invokes `/api/cron/publish-scheduled` once daily (`0 0 * * *` UTC, Hobby-compatible) to publish due scheduled stories; homepage loads also sweep due scheduled stories automatically.
 
 3. **Security & SEO Verification Post-Deploy:**
    - Verify `/sitemap.xml` and `/robots.txt` return valid responses.
