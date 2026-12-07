@@ -12,7 +12,6 @@ interface SiteFooterProps {
 	contactEmail?: string;
 	socialLinks?: {
 		facebook?: string;
-		x?: string;
 		youtube?: string;
 	};
 	footerAd?: AdSlotData;
@@ -21,7 +20,6 @@ interface SiteFooterProps {
 export function SiteFooter({ navItems, footerAbout = siteConfig.description, contactEmail = "newsroom@simapari.com", socialLinks, footerAd }: SiteFooterProps) {
 	const categoryLinks = navItems.filter((item) => item.slug !== "home");
 	const fb = getSafeHref(socialLinks?.facebook, siteConfig.socialLinks.facebook);
-	const xLink = getSafeHref(socialLinks?.x, siteConfig.socialLinks.x);
 	const yt = getSafeHref(socialLinks?.youtube, siteConfig.socialLinks.youtube);
 
 	return (
@@ -70,11 +68,7 @@ export function SiteFooter({ navItems, footerAbout = siteConfig.description, con
 									Facebook
 								</a>
 							</li>
-							<li>
-								<a href={xLink} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-brand-crimson">
-									X (Twitter)
-								</a>
-							</li>
+
 							<li>
 								<a href={yt} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-brand-crimson">
 									YouTube
