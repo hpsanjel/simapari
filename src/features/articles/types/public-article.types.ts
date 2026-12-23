@@ -59,6 +59,7 @@ export interface HomepageSectionsData {
     href: string;
     categoryName: string;
   }[];
+  breakingSpotlights: EditorialArticle[];
   heroFeatured: EditorialArticle | null;
   heroSecondary: EditorialArticle[];
   latestNews: EditorialArticle[];

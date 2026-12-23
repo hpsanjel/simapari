@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { AdSlot } from "@/components/layout/ad-slot";
+import { BreakingHeadlineSpotlight } from "@/components/newspaper/breaking-headline-spotlight";
 import { BreakingNewsBanner } from "@/components/newspaper/breaking-news-banner";
 import { FeaturedCategorySection } from "@/components/newspaper/featured-category-section";
 import { FourColumnNewsGrid, ThreeColumnNewsGrid } from "@/components/newspaper/news-grids";
@@ -24,6 +25,43 @@ describe("Editorial UI components", () => {
     });
     expect(links.length).toBeGreaterThanOrEqual(1);
     expect(links[0]).toHaveAttribute("href", PREVIEW_BREAKING[0].href);
+  });
+
+  it("renders BreakingHeadlineSpotlight for image-less breaking stories and hides when empty", () => {
+    const { container, rerender } = render(
+      <BreakingHeadlineSpotlight articles={[]} />
+    );
+    expect(container.firstChild).toBeNull();
+
+    const breakingArticles = PREVIEW_ARTICLES.slice(0, 3).map((article) => ({
+      ...article,
+      featuredImage: undefined,
+      isBreaking: true,
+    }));
+
+    rerender(
+      <BreakingHeadlineSpotlight
+        articles={breakingArticles}
+        breakingLabel="Breaking"
+        readMoreLabel="Read story"
+      />
+    );
+
+    const scope = within(container);
+    expect(scope.getByText("Breaking")).toBeInTheDocument();
+    expect(
+      scope.getByRole("link", { name: breakingArticles[0].title })
+    ).toHaveAttribute("href", `/news/${breakingArticles[0].slug}`);
+    expect(scope.getByRole("link", { name: /Read story/i })).toHaveAttribute(
+      "href",
+      `/news/${breakingArticles[0].slug}`
+    );
+    expect(
+      scope.getByRole("link", { name: breakingArticles[1].title })
+    ).toBeInTheDocument();
+    expect(
+      scope.getByRole("link", { name: breakingArticles[2].title })
+    ).toBeInTheDocument();
   });
 
   it("renders ranked trending stories up to maxItems", () => {

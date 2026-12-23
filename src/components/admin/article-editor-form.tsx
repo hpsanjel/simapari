@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Upload } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { isUnconfiguredExternalImage, isValidImageSrc } from "@/lib/images";
 import { hasPermission } from "@/config/permissions";
 import type { ArticleStatus, SupportedLanguage, UserRole } from "@/types";
@@ -705,6 +705,21 @@ export function ArticleEditorForm({
               </div>
             ) : null}
 
+            {featuredImageUrl.trim().length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setFeaturedImageUrl("");
+                  setFeaturedImageAlt("");
+                  setFeaturedImageCaption("");
+                }}
+                className="inline-flex items-center gap-1 text-xs font-medium text-destructive hover:underline"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                Remove image
+              </button>
+            ) : null}
+
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-dashed border-border bg-surface-paper px-3 py-2.5 text-xs font-semibold text-foreground hover:border-brand-crimson">
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span>{uploadingCover ? "Uploading..." : "Upload Image"}</span>
@@ -714,7 +729,10 @@ export function ArticleEditorForm({
                 className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) void handleCoverUpload(f);
+                  if (f) {
+                    void handleCoverUpload(f);
+                    e.target.value = "";
+                  }
                 }}
               />
             </label>

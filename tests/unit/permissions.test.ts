@@ -14,9 +14,10 @@ describe("RBAC permissions matrix", () => {
     expect(hasPermission("ADMIN", "articles:publish")).toBe(true);
   });
 
-  it("allows EDITOR to approve and publish articles but not manage users", () => {
+  it("allows EDITOR to approve, publish, and delete media but not manage users", () => {
     expect(hasPermission("EDITOR", "articles:approve")).toBe(true);
     expect(hasPermission("EDITOR", "articles:publish")).toBe(true);
+    expect(hasPermission("EDITOR", "media:delete")).toBe(true);
     expect(hasPermission("EDITOR", "users:manage")).toBe(false);
   });
 

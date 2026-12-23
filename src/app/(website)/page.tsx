@@ -16,6 +16,7 @@ import {
   VideoNewsCard,
 } from "@/components/articles";
 import {
+  BreakingHeadlineSpotlight,
   BreakingNewsBanner,
   EditorialGrid,
   FeaturedCategorySection,
@@ -58,7 +59,13 @@ async function HomepageContent() {
   const dict = getEditorialDictionary(language);
   const { sections, ads, breakingTickerEnabled, contactEmail } =
     await getHomepagePayload();
+  const hasHeroBand =
+    Boolean(sections.heroFeatured) ||
+    sections.heroSecondary.length > 0 ||
+    sections.latestNews.length > 0 ||
+    sections.trendingNews.length > 0;
   const hasAnyNews =
+    sections.breakingSpotlights.length > 0 ||
     Boolean(sections.heroFeatured) ||
     sections.latestNews.length > 0 ||
     sections.nationalNews.length > 0 ||
@@ -240,6 +247,14 @@ async function HomepageContent() {
         <BreakingNewsBanner items={sections.breakingNews} label={dict.breaking} />
       ) : null}
 
+      {sections.breakingSpotlights.length > 0 ? (
+        <BreakingHeadlineSpotlight
+          articles={sections.breakingSpotlights}
+          breakingLabel={dict.breaking}
+          readMoreLabel={dict.readStory}
+        />
+      ) : null}
+
       <EditorialSection spacing="compact">
         <EditorialContainer>
           <AdSlot
@@ -261,65 +276,67 @@ async function HomepageContent() {
         </EditorialSection>
       ) : (
         <>
-          <EditorialSection spacing="compact">
-            <EditorialContainer>
-              <EditorialGrid
-                main={
-                  <div className="space-y-8">
-                    {sections.heroFeatured ? (
-                      <FeaturedHeroCard article={sections.heroFeatured} priority />
-                    ) : null}
+          {hasHeroBand ? (
+            <EditorialSection spacing="compact">
+              <EditorialContainer>
+                <EditorialGrid
+                  main={
+                    <div className="space-y-8">
+                      {sections.heroFeatured ? (
+                        <FeaturedHeroCard article={sections.heroFeatured} priority />
+                      ) : null}
 
-                    {sections.heroSecondary.length > 0 ? (
-                      <TwoColumnNewsGrid articles={sections.heroSecondary} />
-                    ) : null}
+                      {sections.heroSecondary.length > 0 ? (
+                        <TwoColumnNewsGrid articles={sections.heroSecondary} />
+                      ) : null}
 
-                    {sections.latestNews.length > 0 ? (
-                      <div className="space-y-4 border-t-2 border-rule-strong pt-4">
-                        <SectionHeader
-                          title={dict.latestNews}
-                          subtitle={language === "ne" ? "Latest News" : "ताजा समाचार"}
-                          href="/search"
-                          actionLabel={dict.allUpdates}
-                        />
-                        <ThreeColumnNewsGrid
-                          articles={sections.latestNews.slice(0, 6)}
-                          showExcerpt={false}
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                }
-                sidebar={
-                  <div className="space-y-6">
-                    <TrendingNewsList
-                      articles={sections.trendingNews}
-                      title={dict.trendingStories}
-                    />
-                    <AdSlot
-                      variant="sidebar"
-                      ad={ads.sidebar}
-                      contactEmail={contactEmail}
-                    />
-                    {sections.latestNews.length > 0 ? (
-                      <div>
-                        <SectionHeader
-                          title={dict.newsWire}
-                          accent="ink"
-                          className="mb-3"
-                        />
-                        <CompactNewsList
-                          articles={sections.latestNews.slice(0, 5)}
-                          showCategory
-                          showBullets
-                        />
-                      </div>
-                    ) : null}
-                  </div>
-                }
-              />
-            </EditorialContainer>
-          </EditorialSection>
+                      {sections.latestNews.length > 0 ? (
+                        <div className="space-y-4 border-t-2 border-rule-strong pt-4">
+                          <SectionHeader
+                            title={dict.latestNews}
+                            subtitle={language === "ne" ? "Latest News" : "ताजा समाचार"}
+                            href="/search"
+                            actionLabel={dict.allUpdates}
+                          />
+                          <ThreeColumnNewsGrid
+                            articles={sections.latestNews.slice(0, 6)}
+                            showExcerpt={false}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  }
+                  sidebar={
+                    <div className="space-y-6">
+                      <TrendingNewsList
+                        articles={sections.trendingNews}
+                        title={dict.trendingStories}
+                      />
+                      <AdSlot
+                        variant="sidebar"
+                        ad={ads.sidebar}
+                        contactEmail={contactEmail}
+                      />
+                      {sections.latestNews.length > 0 ? (
+                        <div>
+                          <SectionHeader
+                            title={dict.newsWire}
+                            accent="ink"
+                            className="mb-3"
+                          />
+                          <CompactNewsList
+                            articles={sections.latestNews.slice(0, 5)}
+                            showCategory
+                            showBullets
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  }
+                />
+              </EditorialContainer>
+            </EditorialSection>
+          ) : null}
 
           {editorialBands.map((band, index) => (
             <div key={band.key}>

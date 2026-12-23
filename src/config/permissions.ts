@@ -65,6 +65,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     "articles:publish",
     "articles:archive",
     "media:upload",
+    "media:delete",
     "comments:moderate",
   ],
   JOURNALIST: [

@@ -30,11 +30,15 @@ export function MediaManager({ items, canDelete }: MediaManagerProps) {
   const [caption, setCaption] = useState("");
   const [folder, setFolder] = useState("media");
   const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   const handleUpload = async (file: File) => {
     setUploading(true);
-    setMessage(null);
+    setFeedback(null);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -49,15 +53,24 @@ export function MediaManager({ items, canDelete }: MediaManagerProps) {
         error?: { message: string };
       };
       if (!res.ok || !json.success) {
-        setMessage(json.error?.message || "Upload failed");
+        setFeedback({
+          type: "error",
+          text: json.error?.message || "Upload failed",
+        });
         return;
       }
       setAlt("");
       setCaption("");
-      setMessage(
-        `Uploaded to ${json.data?.media.folder ?? folder} (${json.data?.media.storageProvider}).`
-      );
+      setFeedback({
+        type: "success",
+        text: `Uploaded to ${json.data?.media.folder ?? folder} (${json.data?.media.storageProvider}).`,
+      });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while uploading media.",
+      });
     } finally {
       setUploading(false);
     }
@@ -65,13 +78,41 @@ export function MediaManager({ items, canDelete }: MediaManagerProps) {
 
   const handleDelete = async (id: string, filename: string) => {
     if (!window.confirm(`Delete "${filename}"?`)) return;
-    await fetch(`/api/media/${id}`, { method: "DELETE" });
-    router.refresh();
+    setDeletingId(id);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/media/${id}`, { method: "DELETE" });
+      const json = (await res.json().catch(() => null)) as {
+        success?: boolean;
+        error?: { message: string };
+      } | null;
+
+      if (!res.ok || json?.success === false) {
+        setFeedback({
+          type: "error",
+          text: json?.error?.message || `Failed to delete "${filename}".`,
+        });
+        return;
+      }
+
+      setFeedback({
+        type: "success",
+        text: `Deleted "${filename}".`,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: `Network error while deleting "${filename}".`,
+      });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleCopyUrl = async (url: string) => {
     await navigator.clipboard.writeText(url);
-    setMessage(`Copied URL: ${url}`);
+    setFeedback({ type: "success", text: `Copied URL: ${url}` });
   };
 
   return (
@@ -118,8 +159,17 @@ export function MediaManager({ items, canDelete }: MediaManagerProps) {
             }}
           />
         </label>
-        {message ? (
-          <p className="text-xs font-medium text-ink-secondary">{message}</p>
+        {feedback ? (
+          <p
+            role={feedback.type === "error" ? "alert" : "status"}
+            className={`text-xs font-medium ${
+              feedback.type === "error"
+                ? "text-destructive"
+                : "text-ink-secondary"
+            }`}
+          >
+            {feedback.text}
+          </p>
         ) : null}
       </div>
 
@@ -169,8 +219,9 @@ export function MediaManager({ items, canDelete }: MediaManagerProps) {
                   {canDelete ? (
                     <button
                       type="button"
+                      disabled={deletingId === item.id}
                       onClick={() => void handleDelete(item.id, item.filename)}
-                      className="text-destructive hover:opacity-75"
+                      className="text-destructive hover:opacity-75 disabled:opacity-40"
                       aria-label={`Delete ${item.filename}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

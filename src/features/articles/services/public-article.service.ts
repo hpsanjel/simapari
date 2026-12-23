@@ -25,6 +25,7 @@ import { findAuthorBySlug } from "@/features/authors/repositories/author.reposit
 import { findActiveAdsBySlot } from "@/features/advertisements/repositories/advertisement.repository";
 import { getSiteSettings } from "@/features/advertisements/services/admin-modules.service";
 import { getEditorialDictionary } from "@/lib/i18n/dictionary";
+import { isValidImageSrc } from "@/lib/images";
 import type {
   HomepageSectionsData,
   PublicArticleDetail,
@@ -93,16 +94,26 @@ export async function getHomepagePayload(): Promise<{
     categories.map((c) => [c.slug, c])
   );
 
-  let heroFeatured = featuredRaw[0] ?? null;
-  let heroSecondary = featuredRaw.slice(1, 4);
-
-  const heroIds = new Set<string>(
-    [heroFeatured, ...heroSecondary]
-      .filter((a): a is EditorialArticle => Boolean(a))
-      .map((a) => a.id)
+  const breakingSpotlights = breakingRaw.filter(
+    (item) => !isValidImageSrc(item.featuredImage?.url)
+  );
+  const spotlightIds = new Set<string>(breakingSpotlights.map((item) => item.id));
+  const breakingTickerItems = breakingRaw.filter(
+    (item) => !spotlightIds.has(item.id)
   );
 
-  const latestRaw = await findLatestArticles(12, Array.from(heroIds));
+  const eligibleFeatured = featuredRaw.filter((item) => !spotlightIds.has(item.id));
+  let heroFeatured = eligibleFeatured[0] ?? null;
+  let heroSecondary = eligibleFeatured.slice(1, 4);
+
+  const excludeFromLatest = new Set<string>([
+    ...spotlightIds,
+    ...[heroFeatured, ...heroSecondary]
+      .filter((a): a is EditorialArticle => Boolean(a))
+      .map((a) => a.id),
+  ]);
+
+  const latestRaw = await findLatestArticles(12, Array.from(excludeFromLatest));
 
   if (!heroFeatured && latestRaw.length > 0) {
     heroFeatured = latestRaw[0];
@@ -112,11 +123,12 @@ export async function getHomepagePayload(): Promise<{
     heroSecondary = [...heroSecondary, ...latestRaw.slice(0, needed)];
   }
 
-  const usedHeroIds = new Set<string>(
-    [heroFeatured, ...heroSecondary]
+  const usedHeroIds = new Set<string>([
+    ...spotlightIds,
+    ...[heroFeatured, ...heroSecondary]
       .filter((a): a is EditorialArticle => Boolean(a))
-      .map((a) => a.id)
-  );
+      .map((a) => a.id),
+  ]);
 
   const latestNews = latestRaw.filter((a) => !usedHeroIds.has(a.id)).slice(0, 8);
 
@@ -149,12 +161,13 @@ export async function getHomepagePayload(): Promise<{
 
   return {
     sections: {
-      breakingNews: breakingRaw.map((item) => ({
+      breakingNews: breakingTickerItems.map((item) => ({
         id: item.id,
         title: item.title,
         href: `/news/${item.slug}`,
         categoryName: item.category.name,
       })),
+      breakingSpotlights,
       heroFeatured,
       heroSecondary,
       latestNews,
