@@ -17,6 +17,7 @@ export interface EditorialDictionary {
   relatedStories: string;
   viewAll: string;
   allUpdates: string;
+  readStory: string;
   searchPlaceholder: string;
   searchTitle: string;
   commentsTitle: string;
@@ -42,6 +43,7 @@ const EN_DICT: EditorialDictionary = {
   relatedStories: "Related Stories",
   viewAll: "View all",
   allUpdates: "All updates",
+  readStory: "Read story",
   searchPlaceholder: "Search news, topics, authors...",
   searchTitle: "Search Simapari",
   commentsTitle: "Reader Comments",
@@ -67,6 +69,7 @@ const NE_DICT: EditorialDictionary = {
   relatedStories: "सम्बन्धित समाचार",
   viewAll: "सबै हेर्नुहोस्",
   allUpdates: "सबै समाचार",
+  readStory: "पुरा पढ्नुहोस्",
   searchPlaceholder: "समाचार, विषय वा लेखक खोज्नुहोस्...",
   searchTitle: "सीमापारि खोज",
   commentsTitle: "पाठक प्रतिक्रिया",

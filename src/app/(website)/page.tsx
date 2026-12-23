@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { getHomepagePayload } from "@/features/articles/services/public-article.service";
 import { getPreferredLanguage } from "@/lib/i18n/server-language";
@@ -26,6 +27,13 @@ import {
 import { EmptyState } from "@/components/shared";
 import { Skeleton } from "@/components/ui/skeleton";
 
+function adaptiveCardGridClass(count: number): string {
+  if (count <= 1) return "grid-cols-1";
+  if (count === 2) return "grid-cols-1 md:grid-cols-2";
+  if (count === 3) return "grid-cols-1 md:grid-cols-3";
+  return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+}
+
 function HomepageSkeleton() {
   return (
     <EditorialContainer className="space-y-8 py-8">
@@ -53,7 +61,178 @@ async function HomepageContent() {
   const hasAnyNews =
     Boolean(sections.heroFeatured) ||
     sections.latestNews.length > 0 ||
-    sections.nationalNews.length > 0;
+    sections.nationalNews.length > 0 ||
+    sections.politicsNews.length > 0 ||
+    sections.internationalNews.length > 0 ||
+    sections.businessNews.length > 0 ||
+    sections.technologyNews.length > 0 ||
+    sections.sportsNews.length > 0 ||
+    sections.entertainmentNews.length > 0 ||
+    sections.opinionNews.length > 0 ||
+    sections.videoNews.length > 0;
+
+  const editorialBands: Array<{ key: string; content: ReactNode }> = [];
+
+  if (sections.nationalNews.length > 0 || sections.politicsNews.length > 0) {
+    editorialBands.push({
+      key: "national-politics",
+      content: (
+        <EditorialContainer className="space-y-10">
+          <FeaturedCategorySection
+            title={dict.national}
+            subtitle={language === "ne" ? "National" : "राष्ट्रिय समाचार"}
+            categorySlug="national"
+            articles={sections.nationalNews}
+            layout="lead-split"
+            actionLabel={dict.viewAll}
+            readMoreLabel={dict.readStory}
+          />
+          <FeaturedCategorySection
+            title={dict.politics}
+            subtitle={language === "ne" ? "Politics" : "राजनीति"}
+            categorySlug="politics"
+            articles={sections.politicsNews}
+            layout="grid-plus-list"
+            accent="navy"
+            actionLabel={dict.viewAll}
+            readMoreLabel={dict.readStory}
+          />
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.internationalNews.length > 0 || sections.businessNews.length > 0) {
+    editorialBands.push({
+      key: "international-business",
+      content: (
+        <EditorialContainer className="space-y-10">
+          <FeaturedCategorySection
+            title={dict.international}
+            subtitle={language === "ne" ? "International" : "अन्तर्राष्ट्रिय"}
+            categorySlug="international"
+            articles={sections.internationalNews}
+            layout="lead-split"
+            actionLabel={dict.viewAll}
+            readMoreLabel={dict.readStory}
+          />
+          <FeaturedCategorySection
+            title={dict.businessEconomy}
+            subtitle={language === "ne" ? "Business & Economy" : "अर्थ तथा वाणिज्य"}
+            categorySlug="business"
+            articles={sections.businessNews}
+            layout="grid-plus-list"
+            accent="navy"
+            actionLabel={dict.viewAll}
+            readMoreLabel={dict.readStory}
+          />
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.technologyNews.length > 0) {
+    editorialBands.push({
+      key: "technology",
+      content: (
+        <EditorialContainer className="space-y-5">
+          <SectionHeader
+            title={dict.technology}
+            subtitle={language === "ne" ? "Technology" : "सूचना प्रविधि"}
+            href="/category/technology"
+            actionLabel={dict.viewAll}
+          />
+          <ThreeColumnNewsGrid articles={sections.technologyNews} />
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.sportsNews.length > 0) {
+    editorialBands.push({
+      key: "sports",
+      content: (
+        <EditorialContainer className="space-y-5">
+          <SectionHeader
+            title={dict.sports}
+            subtitle={language === "ne" ? "Sports" : "खेलकुद"}
+            href="/category/sports"
+            actionLabel={dict.viewAll}
+          />
+          <FourColumnNewsGrid
+            articles={sections.sportsNews}
+            showExcerpt={sections.sportsNews.length <= 2}
+          />
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.entertainmentNews.length > 0) {
+    editorialBands.push({
+      key: "entertainment",
+      content: (
+        <EditorialContainer>
+          <FeaturedCategorySection
+            title={dict.entertainment}
+            subtitle={language === "ne" ? "Entertainment" : "मनोरञ्जन"}
+            categorySlug="entertainment"
+            articles={sections.entertainmentNews}
+            layout="lead-split"
+            actionLabel={dict.viewAll}
+            readMoreLabel={dict.readStory}
+          />
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.opinionNews.length > 0) {
+    editorialBands.push({
+      key: "opinion",
+      content: (
+        <EditorialContainer className="space-y-5">
+          <SectionHeader
+            title={dict.opinionEditorial}
+            subtitle={language === "ne" ? "Opinion & Editorial" : "विचार / सम्पादकीय"}
+            href="/category/opinion"
+            actionLabel={dict.viewAll}
+            accent="navy"
+          />
+          <div className={`grid gap-6 ${adaptiveCardGridClass(sections.opinionNews.length)}`}>
+            {sections.opinionNews.map((article) => (
+              <OpinionCard key={article.id} article={article} />
+            ))}
+          </div>
+        </EditorialContainer>
+      ),
+    });
+  }
+
+  if (sections.videoNews.length > 0) {
+    editorialBands.push({
+      key: "video",
+      content: (
+        <EditorialContainer className="space-y-5">
+          <SectionHeader
+            title={dict.videoNews}
+            subtitle={language === "ne" ? "Video News" : "भिडियो समाचार"}
+            href="/search?q=video"
+            actionLabel={dict.viewAll}
+          />
+          {sections.videoNews.length === 1 ? (
+            <VideoNewsCard article={sections.videoNews[0]} layout="spotlight" />
+          ) : (
+            <div className={`grid gap-6 ${adaptiveCardGridClass(sections.videoNews.length)}`}>
+              {sections.videoNews.map((video) => (
+                <VideoNewsCard key={video.id} article={video} />
+              ))}
+            </div>
+          )}
+        </EditorialContainer>
+      ),
+    });
+  }
 
   return (
     <main>
@@ -142,137 +321,25 @@ async function HomepageContent() {
             </EditorialContainer>
           </EditorialSection>
 
-          <EditorialSection surface="paper">
-            <EditorialContainer className="space-y-10">
-              <FeaturedCategorySection
-                title={dict.national}
-                subtitle={language === "ne" ? "National" : "राष्ट्रिय समाचार"}
-                categorySlug="national"
-                articles={sections.nationalNews}
-                layout="lead-split"
-              />
-              <FeaturedCategorySection
-                title={dict.politics}
-                subtitle={language === "ne" ? "Politics" : "राजनीति"}
-                categorySlug="politics"
-                articles={sections.politicsNews}
-                layout="grid-plus-list"
-                accent="navy"
-              />
-            </EditorialContainer>
-          </EditorialSection>
+          {editorialBands.map((band, index) => (
+            <div key={band.key}>
+              <EditorialSection surface={index % 2 === 0 ? "paper" : "default"}>
+                {band.content}
+              </EditorialSection>
 
-          <EditorialSection spacing="compact">
-            <EditorialContainer>
-              <AdSlot
-                variant="inline"
-                ad={ads.inline}
-                contactEmail={contactEmail}
-              />
-            </EditorialContainer>
-          </EditorialSection>
-
-          <EditorialSection>
-            <EditorialContainer className="space-y-10">
-              <FeaturedCategorySection
-                title={dict.international}
-                subtitle={language === "ne" ? "International" : "अन्तर्राष्ट्रिय"}
-                categorySlug="international"
-                articles={sections.internationalNews}
-                layout="lead-split"
-              />
-              <FeaturedCategorySection
-                title={dict.businessEconomy}
-                subtitle={language === "ne" ? "Business & Economy" : "अर्थ तथा वाणिज्य"}
-                categorySlug="business"
-                articles={sections.businessNews}
-                layout="grid-plus-list"
-                accent="navy"
-              />
-            </EditorialContainer>
-          </EditorialSection>
-
-          {sections.technologyNews.length > 0 ? (
-            <EditorialSection surface="paper">
-              <EditorialContainer className="space-y-5">
-                <SectionHeader
-                  title={dict.technology}
-                  subtitle={language === "ne" ? "Technology" : "सूचना प्रविधि"}
-                  href="/category/technology"
-                  actionLabel={dict.viewAll}
-                />
-                <ThreeColumnNewsGrid articles={sections.technologyNews} />
-              </EditorialContainer>
-            </EditorialSection>
-          ) : null}
-
-          {sections.sportsNews.length > 0 ? (
-            <EditorialSection>
-              <EditorialContainer className="space-y-5">
-                <SectionHeader
-                  title={dict.sports}
-                  subtitle={language === "ne" ? "Sports" : "खेलकुद"}
-                  href="/category/sports"
-                  actionLabel={dict.viewAll}
-                />
-                <FourColumnNewsGrid
-                  articles={sections.sportsNews}
-                  showExcerpt={false}
-                />
-              </EditorialContainer>
-            </EditorialSection>
-          ) : null}
-
-          {sections.entertainmentNews.length > 0 ? (
-            <EditorialSection surface="paper">
-              <EditorialContainer>
-                <FeaturedCategorySection
-                  title={dict.entertainment}
-                  subtitle={language === "ne" ? "Entertainment" : "मनोरञ्जन"}
-                  categorySlug="entertainment"
-                  articles={sections.entertainmentNews}
-                  layout="lead-split"
-                />
-              </EditorialContainer>
-            </EditorialSection>
-          ) : null}
-
-          {sections.opinionNews.length > 0 ? (
-            <EditorialSection>
-              <EditorialContainer className="space-y-5">
-                <SectionHeader
-                  title={dict.opinionEditorial}
-                  subtitle={language === "ne" ? "Opinion & Editorial" : "विचार / सम्पादकीय"}
-                  href="/category/opinion"
-                  actionLabel={dict.viewAll}
-                  accent="navy"
-                />
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                  {sections.opinionNews.map((article) => (
-                    <OpinionCard key={article.id} article={article} />
-                  ))}
-                </div>
-              </EditorialContainer>
-            </EditorialSection>
-          ) : null}
-
-          {sections.videoNews.length > 0 ? (
-            <EditorialSection surface="paper">
-              <EditorialContainer className="space-y-5">
-                <SectionHeader
-                  title={dict.videoNews}
-                  subtitle={language === "ne" ? "Video News" : "भिडियो समाचार"}
-                  href="/search?q=video"
-                  actionLabel={dict.viewAll}
-                />
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {sections.videoNews.map((video) => (
-                    <VideoNewsCard key={video.id} article={video} />
-                  ))}
-                </div>
-              </EditorialContainer>
-            </EditorialSection>
-          ) : null}
+              {index === 0 ? (
+                <EditorialSection spacing="compact">
+                  <EditorialContainer>
+                    <AdSlot
+                      variant="inline"
+                      ad={ads.inline}
+                      contactEmail={contactEmail}
+                    />
+                  </EditorialContainer>
+                </EditorialSection>
+              ) : null}
+            </div>
+          ))}
         </>
       )}
     </main>

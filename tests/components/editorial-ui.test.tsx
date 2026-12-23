@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { AdSlot } from "@/components/layout/ad-slot";
 import { BreakingNewsBanner } from "@/components/newspaper/breaking-news-banner";
+import { FeaturedCategorySection } from "@/components/newspaper/featured-category-section";
+import { FourColumnNewsGrid, ThreeColumnNewsGrid } from "@/components/newspaper/news-grids";
 import { TrendingNewsList } from "@/components/newspaper/trending-news-list";
 import { PREVIEW_ARTICLES, PREVIEW_BREAKING } from "@/constants/design-system-preview";
 
@@ -71,5 +73,102 @@ describe("Editorial UI components", () => {
     const link = scope.getByRole("link");
     expect(link).toHaveAttribute("href", "https://example.com/promo");
     expect(link).toHaveAttribute("rel", "noopener noreferrer sponsored");
+  });
+
+  it("hides FeaturedCategorySection when empty unless hideWhenEmpty is false", () => {
+    const { container, rerender } = render(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={[]}
+      />
+    );
+    expect(container.firstChild).toBeNull();
+
+    rerender(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={[]}
+        hideWhenEmpty={false}
+      />
+    );
+    expect(screen.getByText(/No National stories published yet/i)).toBeInTheDocument();
+  });
+
+  it("switches FeaturedCategorySection layout dynamically for 1, 2, 3, and 4+ articles", () => {
+    const manyArticles = [
+      ...PREVIEW_ARTICLES,
+      { ...PREVIEW_ARTICLES[0], id: "extra-1", slug: "extra-1", title: "Extra Story One" },
+      { ...PREVIEW_ARTICLES[1], id: "extra-2", slug: "extra-2", title: "Extra Story Two" },
+      { ...PREVIEW_ARTICLES[2], id: "extra-3", slug: "extra-3", title: "Extra Story Three" },
+    ].slice(0, 7);
+
+    const { container, rerender } = render(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={manyArticles.slice(0, 1)}
+        actionLabel="सबै हेर्नुहोस्"
+        readMoreLabel="पुरा पढ्नुहोस्"
+      />
+    );
+    expect(container.querySelector('[data-layout="spotlight"]')).toBeInTheDocument();
+    expect(screen.getByText("सबै हेर्नुहोस्")).toBeInTheDocument();
+    expect(screen.getByText("पुरा पढ्नुहोस्")).toBeInTheDocument();
+
+    rerender(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={manyArticles.slice(0, 2)}
+      />
+    );
+    expect(container.querySelector('[data-layout="two-column"]')).toBeInTheDocument();
+
+    rerender(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={manyArticles.slice(0, 3)}
+      />
+    );
+    expect(container.querySelector('[data-layout="three-column"]')).toBeInTheDocument();
+
+    rerender(
+      <FeaturedCategorySection
+        title="National"
+        categorySlug="national"
+        articles={manyArticles}
+        layout="lead-split"
+      />
+    );
+    expect(container.querySelector('[data-layout="lead-split"]')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-layout="lead-split"] article')).toHaveLength(6);
+    expect(screen.getByText(manyArticles[5].title)).toBeInTheDocument();
+    expect(screen.queryByText(manyArticles[6].title)).not.toBeInTheDocument();
+
+    rerender(
+      <FeaturedCategorySection
+        title="Politics"
+        categorySlug="politics"
+        articles={manyArticles.slice(0, 5)}
+        layout="grid-plus-list"
+      />
+    );
+    expect(container.querySelector('[data-layout="grid-plus-list"]')).toBeInTheDocument();
+  });
+
+  it("adapts NewsGrid column count to available articles", () => {
+    const { container, rerender } = render(
+      <ThreeColumnNewsGrid articles={PREVIEW_ARTICLES.slice(0, 1)} />
+    );
+    expect(container.querySelector('[data-columns="1"]')).toBeInTheDocument();
+
+    rerender(<FourColumnNewsGrid articles={PREVIEW_ARTICLES.slice(0, 2)} />);
+    expect(container.querySelector('[data-columns="2"]')).toBeInTheDocument();
+
+    rerender(<FourColumnNewsGrid articles={PREVIEW_ARTICLES.slice(0, 3)} />);
+    expect(container.querySelector('[data-columns="3"]')).toBeInTheDocument();
   });
 });
