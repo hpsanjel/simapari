@@ -5,7 +5,10 @@ import {
   createArticleSchema,
 } from "@/features/articles/validators/article.validator";
 import { submitCommentSchema } from "@/features/comments/validators/comment.validator";
-import { advertisementBodySchema } from "@/features/advertisements/validators/ad.validator";
+import {
+  advertisementBodySchema,
+  commentModerationSchema,
+} from "@/features/advertisements/validators/ad.validator";
 
 describe("createSlug", () => {
   it("normalizes English titles into clean URL slugs", () => {
@@ -94,5 +97,25 @@ describe("Zod validators", () => {
         endsAt: "2026-12-10T00:00:00.000Z",
       })
     ).toThrow();
+  });
+
+  it("validates comment moderation and admin reply payloads", () => {
+    expect(commentModerationSchema.parse({ status: "approved" })).toEqual({
+      status: "approved",
+    });
+    expect(
+      commentModerationSchema.parse({
+        status: "approved",
+        replyBody: "  Thank you for reading!  ",
+      })
+    ).toEqual({
+      status: "approved",
+      replyBody: "Thank you for reading!",
+    });
+    expect(commentModerationSchema.parse({ replyBody: null })).toEqual({
+      replyBody: null,
+    });
+    expect(() => commentModerationSchema.parse({})).toThrow();
+    expect(() => commentModerationSchema.parse({ replyBody: "   " })).toThrow();
   });
 });

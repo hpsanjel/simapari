@@ -12,6 +12,12 @@ import {
 import { NotFoundError } from "@/server/utils/errors";
 import type { SessionPayload } from "@/server/auth/session";
 
+export interface AdminCommentReply {
+  authorName: string;
+  body: string;
+  repliedAt: string;
+}
+
 export interface AdminCommentItem {
   id: string;
   articleTitle: string;
@@ -20,6 +26,7 @@ export interface AdminCommentItem {
   authorEmail: string;
   body: string;
   status: CommentStatus;
+  adminReply?: AdminCommentReply | null;
   createdAt: string;
 }
 
@@ -64,6 +71,11 @@ export async function listComments(): Promise<AdminCommentItem[]> {
         authorEmail: string;
         body: string;
         status: CommentStatus;
+        adminReply?: {
+          authorName: string;
+          body: string;
+          repliedAt: Date;
+        } | null;
         createdAt: Date;
       }[]
     >();
@@ -76,30 +88,75 @@ export async function listComments(): Promise<AdminCommentItem[]> {
     authorEmail: d.authorEmail,
     body: d.body,
     status: d.status,
+    adminReply: d.adminReply?.body
+      ? {
+          authorName: d.adminReply.authorName,
+          body: d.adminReply.body,
+          repliedAt:
+            d.adminReply.repliedAt instanceof Date
+              ? d.adminReply.repliedAt.toISOString()
+              : String(d.adminReply.repliedAt),
+        }
+      : null,
     createdAt: d.createdAt.toISOString(),
   }));
 }
 
-export async function moderateComment(
+export async function updateComment(
   id: string,
-  status: CommentStatus,
+  input: { status?: CommentStatus; replyBody?: string | null },
   session: SessionPayload
 ): Promise<void> {
   await connectToDatabase();
-  const updated = await CommentModel.findByIdAndUpdate(id, {
-    $set: { status, moderatedBy: session.userId },
-  });
+
+  const updateFields: Record<string, unknown> = {};
+  if (input.status !== undefined) {
+    updateFields.status = input.status;
+    updateFields.moderatedBy = session.userId;
+  }
+
+  if (input.replyBody === null) {
+    updateFields.adminReply = null;
+  } else if (typeof input.replyBody === "string") {
+    updateFields.adminReply = {
+      body: input.replyBody,
+      authorName: session.name?.trim() || "Editorial Team",
+      repliedBy: session.userId,
+      repliedAt: new Date(),
+    };
+    updateFields.moderatedBy = session.userId;
+  }
+
+  const updated = await CommentModel.findByIdAndUpdate(
+    id,
+    { $set: updateFields },
+    { returnDocument: "after" }
+  )
+    .populate("article", "slug")
+    .lean<{ article?: { slug?: string } | null } | null>();
+
   if (!updated) {
     throw new NotFoundError("Comment not found");
   }
+
+  if (updated.article?.slug) {
+    revalidatePath(`/news/${updated.article.slug}`);
+  }
+  revalidatePath("/admin/comments");
 }
 
 export async function deleteComment(id: string): Promise<void> {
   await connectToDatabase();
-  const deleted = await CommentModel.findByIdAndDelete(id);
+  const deleted = await CommentModel.findByIdAndDelete(id)
+    .populate("article", "slug")
+    .lean<{ article?: { slug?: string } | null } | null>();
   if (!deleted) {
     throw new NotFoundError("Comment not found");
   }
+  if (deleted.article?.slug) {
+    revalidatePath(`/news/${deleted.article.slug}`);
+  }
+  revalidatePath("/admin/comments");
 }
 
 export async function listAdvertisements(): Promise<AdminAdvertisementItem[]> {

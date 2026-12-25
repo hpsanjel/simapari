@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { commentModerationSchema } from "@/features/advertisements/validators/ad.validator";
 import {
   deleteComment,
-  moderateComment,
+  updateComment,
 } from "@/features/advertisements/services/admin-modules.service";
 import { requireSession } from "@/server/auth/guards";
 import { handleApiError, ok } from "@/server/utils/api-response";
@@ -16,7 +16,7 @@ export async function PATCH(
     const { id } = await context.params;
     const body = await request.json();
     const input = commentModerationSchema.parse(body);
-    await moderateComment(id, input.status, session);
+    await updateComment(id, input, session);
     return ok({ updated: true }, "Comment updated");
   } catch (error) {
     return handleApiError(error);

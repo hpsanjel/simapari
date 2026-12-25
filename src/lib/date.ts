@@ -27,3 +27,15 @@ export function formatMastheadDate(
     day: "numeric",
   }).format(date);
 }
+
+export function formatCompactMastheadDate(
+  date: Date = new Date(),
+  language: SupportedLanguage = "en"
+): string {
+  return new Intl.DateTimeFormat(language === "ne" ? "ne-NP" : "en-US", {
+    weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}

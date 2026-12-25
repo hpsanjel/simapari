@@ -18,7 +18,7 @@ export function SearchBar({
       action="/search"
       method="GET"
       role="search"
-      className={cn("flex w-full max-w-sm items-center gap-1.5", className)}
+      className={cn("flex min-w-0 w-full max-w-sm items-center gap-1.5", className)}
     >
       <Input
         type="search"

@@ -9,6 +9,7 @@ import {
   BreadcrumbNav,
   PaginationBar,
   SearchBar,
+  SearchMobileFilters,
 } from "@/components/navigation";
 import { HorizontalNewsCard } from "@/components/articles";
 import { EmptyState } from "@/components/shared";
@@ -72,104 +73,114 @@ async function SearchResultsContent({
               <SearchBar defaultQuery={data.query} className="max-w-xl" />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { code: "", label: "All Languages" },
-                  { code: "ne", label: "नेपाली" },
-                  { code: "en", label: "English" },
-                ].map((lang) => {
-                  const active = (data.selectedLanguage ?? "") === lang.code;
-                  return (
-                    <Link
-                      key={lang.label}
-                      href={buildSearchUrl({
-                        q: data.query,
-                        category: data.selectedCategorySlug,
-                        language: lang.code || undefined,
-                        sort: data.selectedSort,
-                      })}
-                      className={cn(
-                        "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-rule-hairline bg-background text-ink-secondary hover:text-foreground"
-                      )}
-                    >
-                      {lang.label}
-                    </Link>
-                  );
-                })}
-              </div>
+            <SearchMobileFilters
+              query={data.query}
+              selectedLanguage={data.selectedLanguage}
+              selectedCategorySlug={data.selectedCategorySlug}
+              selectedSort={data.selectedSort}
+              categories={data.categories}
+            />
 
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-ink-muted">Sort:</span>
-                {(["latest", "views"] as const).map((mode) => {
-                  const active = data.selectedSort === mode;
-                  return (
-                    <Link
-                      key={mode}
-                      href={buildSearchUrl({
-                        q: data.query,
-                        category: data.selectedCategorySlug,
-                        language: data.selectedLanguage,
-                        sort: mode,
-                      })}
-                      className={cn(
-                        "rounded-sm border px-2.5 py-1 font-semibold transition-colors",
-                        active
-                          ? "border-brand-crimson bg-brand-crimson text-white"
-                          : "border-rule-hairline bg-background text-ink-secondary hover:text-foreground"
-                      )}
-                    >
-                      {mode === "latest" ? "Latest" : "Most Viewed"}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {data.categories.length > 0 ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Link
-                  href={buildSearchUrl({
-                    q: data.query,
-                    language: data.selectedLanguage,
-                    sort: data.selectedSort,
+            <div className="hidden md:block">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    { code: "", label: "All Languages" },
+                    { code: "ne", label: "नेपाली" },
+                    { code: "en", label: "English" },
+                  ].map((lang) => {
+                    const active = (data.selectedLanguage ?? "") === lang.code;
+                    return (
+                      <Link
+                        key={lang.label}
+                        href={buildSearchUrl({
+                          q: data.query,
+                          category: data.selectedCategorySlug,
+                          language: lang.code || undefined,
+                          sort: data.selectedSort,
+                        })}
+                        className={cn(
+                          "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
+                          active
+                            ? "border-foreground bg-foreground text-background"
+                            : "border-rule-hairline bg-background text-ink-secondary hover:text-foreground"
+                        )}
+                      >
+                        {lang.label}
+                      </Link>
+                    );
                   })}
-                  className={cn(
-                    "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
-                    !data.selectedCategorySlug
-                      ? "border-brand-crimson bg-brand-crimson text-white"
-                      : "border-rule-hairline bg-surface-paper text-ink-secondary hover:text-foreground"
-                  )}
-                >
-                  All Sections
-                </Link>
-                {data.categories.map((cat) => {
-                  const active = data.selectedCategorySlug === cat.slug;
-                  return (
-                    <Link
-                      key={cat.id}
-                      href={buildSearchUrl({
-                        q: data.query,
-                        category: cat.slug,
-                        language: data.selectedLanguage,
-                        sort: data.selectedSort,
-                      })}
-                      className={cn(
-                        "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
-                        active
-                          ? "border-brand-crimson bg-brand-crimson text-white"
-                          : "border-rule-hairline bg-surface-paper text-ink-secondary hover:text-foreground"
-                      )}
-                    >
-                      {cat.name}
-                    </Link>
-                  );
-                })}
+                </div>
+
+                <div className="flex items-center gap-1.5 text-xs">
+                  <span className="text-ink-muted">Sort:</span>
+                  {(["latest", "views"] as const).map((mode) => {
+                    const active = data.selectedSort === mode;
+                    return (
+                      <Link
+                        key={mode}
+                        href={buildSearchUrl({
+                          q: data.query,
+                          category: data.selectedCategorySlug,
+                          language: data.selectedLanguage,
+                          sort: mode,
+                        })}
+                        className={cn(
+                          "rounded-sm border px-2.5 py-1 font-semibold transition-colors",
+                          active
+                            ? "border-brand-crimson bg-brand-crimson text-white"
+                            : "border-rule-hairline bg-background text-ink-secondary hover:text-foreground"
+                        )}
+                      >
+                        {mode === "latest" ? "Latest" : "Most Viewed"}
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            ) : null}
+
+              {data.categories.length > 0 ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Link
+                    href={buildSearchUrl({
+                      q: data.query,
+                      language: data.selectedLanguage,
+                      sort: data.selectedSort,
+                    })}
+                    className={cn(
+                      "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
+                      !data.selectedCategorySlug
+                        ? "border-brand-crimson bg-brand-crimson text-white"
+                        : "border-rule-hairline bg-surface-paper text-ink-secondary hover:text-foreground"
+                    )}
+                  >
+                    All Sections
+                  </Link>
+                  {data.categories.map((cat) => {
+                    const active = data.selectedCategorySlug === cat.slug;
+                    return (
+                      <Link
+                        key={cat.id}
+                        href={buildSearchUrl({
+                          q: data.query,
+                          category: cat.slug,
+                          language: data.selectedLanguage,
+                          sort: data.selectedSort,
+                        })}
+                        className={cn(
+                          "rounded-sm border px-2.5 py-1 text-xs font-semibold transition-colors",
+                          active
+                            ? "border-brand-crimson bg-brand-crimson text-white"
+                            : "border-rule-hairline bg-surface-paper text-ink-secondary hover:text-foreground"
+                        )}
+                      >
+                        {cat.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
           </header>
 
           <p className="text-xs font-medium text-ink-muted tabular-nums">

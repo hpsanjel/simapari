@@ -20,7 +20,7 @@ export function BrandLogo({
 
 	const content = (
 		<span className={cn("inline-flex flex-col items-start leading-none", className)}>
-			<Image src="/logos/simapari-logo.png" alt="Simapari — सिमापारि.कम" width={257} height={205} priority={isMasthead} className={cn("w-auto object-contain", isMasthead ? "h-12 sm:h-14" : isFooter ? "h-12" : "h-10")} />
+			<Image src="/logos/simapari-logo.png" alt="Simapari — सिमापारि.कम" width={257} height={205} priority={isMasthead} className={cn("w-auto object-contain", isMasthead ? "h-10 sm:h-14" : isFooter ? "h-12" : "h-10")} />
 			{/* {showTagline && (
         <span className="mt-1 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-ink-muted">
           Independent Digital Newspaper

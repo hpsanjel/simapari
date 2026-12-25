@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import { ArticleComments } from "@/components/articles/article-comments";
 import { AdSlot } from "@/components/layout/ad-slot";
 import { BreakingHeadlineSpotlight } from "@/components/newspaper/breaking-headline-spotlight";
 import { BreakingNewsBanner } from "@/components/newspaper/breaking-news-banner";
@@ -208,5 +209,34 @@ describe("Editorial UI components", () => {
 
     rerender(<FourColumnNewsGrid articles={PREVIEW_ARTICLES.slice(0, 3)} />);
     expect(container.querySelector('[data-columns="3"]')).toBeInTheDocument();
+  });
+
+  it("renders editorial admin replies beneath approved comments", () => {
+    render(
+      <ArticleComments
+        articleId="article-1"
+        initialComments={[
+          {
+            id: "comment-1",
+            authorName: "Sita Sharma",
+            body: "Helpful coverage of this update.",
+            createdAt: "2026-12-25T10:00:00.000Z",
+            adminReply: {
+              authorName: "Simapari Editor",
+              body: "Thank you for your feedback, Sita.",
+              repliedAt: "2026-12-25T11:30:00.000Z",
+            },
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByText("Sita Sharma")).toBeInTheDocument();
+    expect(screen.getByText("Helpful coverage of this update.")).toBeInTheDocument();
+    expect(screen.getByText("Simapari Editor")).toBeInTheDocument();
+    expect(screen.getByText("Editorial")).toBeInTheDocument();
+    expect(
+      screen.getByText("Thank you for your feedback, Sita.")
+    ).toBeInTheDocument();
   });
 });

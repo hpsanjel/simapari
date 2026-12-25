@@ -4,6 +4,13 @@ import mongoose, { Schema, type Document, type Model, type Types } from "mongoos
 
 export type CommentStatus = "pending" | "approved" | "rejected" | "spam";
 
+export interface ICommentReply {
+  body: string;
+  authorName: string;
+  repliedBy?: Types.ObjectId | null;
+  repliedAt: Date;
+}
+
 export interface IComment extends Document {
   article: Types.ObjectId;
   authorName: string;
@@ -11,9 +18,20 @@ export interface IComment extends Document {
   body: string;
   status: CommentStatus;
   moderatedBy?: Types.ObjectId | null;
+  adminReply?: ICommentReply | null;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const commentReplySchema = new Schema<ICommentReply>(
+  {
+    body: { type: String, required: true, trim: true, maxlength: 2000 },
+    authorName: { type: String, required: true, trim: true, maxlength: 100 },
+    repliedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    repliedAt: { type: Date, required: true },
+  },
+  { _id: false }
+);
 
 const commentSchema = new Schema<IComment>(
   {
@@ -28,6 +46,7 @@ const commentSchema = new Schema<IComment>(
       required: true,
     },
     moderatedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    adminReply: { type: commentReplySchema, default: null },
   },
   { timestamps: true }
 );

@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Globe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { SupportedLanguage } from "@/types";
 
@@ -58,12 +57,11 @@ export function LanguageSwitcher({
       role="group"
       aria-label="Language selector"
       className={cn(
-        "inline-flex items-center rounded-sm border border-rule-hairline bg-surface-paper p-0.5 text-xs",
+        "inline-flex shrink-0 items-center rounded-sm border border-rule-hairline bg-surface-paper p-0.5 text-xs",
         isPending && "opacity-70",
         className
       )}
     >
-      <Globe className="mx-1.5 h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
       {options.map((option) => {
         const isActive = option.code === activeLanguage;
         return (

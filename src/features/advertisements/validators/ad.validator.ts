@@ -58,9 +58,23 @@ export const updateAdvertisementSchema = baseAdvertisementSchema
   .partial()
   .superRefine(validateScheduleRange);
 
-export const commentModerationSchema = z.object({
-  status: z.enum(["pending", "approved", "rejected", "spam"]),
-});
+export const commentModerationSchema = z
+  .object({
+    status: z.enum(["pending", "approved", "rejected", "spam"]).optional(),
+    replyBody: z
+      .union([
+        z
+          .string()
+          .trim()
+          .min(1, "Reply cannot be empty")
+          .max(2000, "Reply cannot exceed 2000 characters"),
+        z.null(),
+      ])
+      .optional(),
+  })
+  .refine((data) => data.status !== undefined || data.replyBody !== undefined, {
+    message: "Provide a status update or reply",
+  });
 
 export const settingsBodySchema = z.object({
   siteName: z.string().trim().min(2).max(100),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { MessageSquare } from "lucide-react";
+import { CornerDownRight, MessageSquare } from "lucide-react";
 import type { PublicCommentItem } from "@/features/comments/services/public-comment.service";
 import { formatEditorialDate } from "@/lib/date";
 import { Button } from "@/components/ui/button";
@@ -153,9 +153,35 @@ export function ArticleComments({
                   {formatEditorialDate(comment.createdAt, "en")}
                 </time>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
                 {comment.body}
               </p>
+
+              {comment.adminReply ? (
+                <div className="mt-3 ml-4 rounded-sm border-l-2 border-brand-crimson bg-surface-paper px-4 py-3 sm:ml-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                      <CornerDownRight
+                        className="h-3.5 w-3.5 text-brand-crimson"
+                        aria-hidden="true"
+                      />
+                      <span>{comment.adminReply.authorName}</span>
+                      <span className="rounded-sm bg-brand-navy px-1.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-[0.06em] text-white">
+                        Editorial
+                      </span>
+                    </span>
+                    <time
+                      dateTime={comment.adminReply.repliedAt}
+                      className="text-ink-muted"
+                    >
+                      {formatEditorialDate(comment.adminReply.repliedAt, "en")}
+                    </time>
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+                    {comment.adminReply.body}
+                  </p>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>

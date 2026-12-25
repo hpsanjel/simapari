@@ -19,7 +19,7 @@ export default function AdminCommentsPage() {
           Comments Moderation
         </h1>
         <p className="mt-1 text-sm text-ink-secondary">
-          Review, approve, reject, or remove reader comments.
+          Review, approve, reject, reply to, or remove reader comments.
         </p>
       </div>
       <Suspense fallback={<AdminPageSkeleton />}>

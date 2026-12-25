@@ -226,7 +226,7 @@ export function AdSlot({
             </div>
           </div>
 
-          <span className="relative inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-sm bg-brand-crimson px-3.5 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-brand-crimson-dark sm:self-center">
+          <span className="relative ml-12 inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-sm bg-brand-crimson px-3.5 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-brand-crimson-dark sm:ml-0 sm:self-center">
             Book This Space
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
