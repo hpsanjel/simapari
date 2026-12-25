@@ -19,7 +19,6 @@ import { AdSlot, EditorialContainer, EditorialSection } from "@/components/layou
 import { BreadcrumbNav } from "@/components/navigation";
 import {
   ArticleComments,
-  AuthorCard,
   ArticleViewTracker,
   RichTextRenderer,
   ShareButtons,
@@ -302,10 +301,6 @@ async function ArticleDetailContent({
                     ad={ads.inline}
                     contactEmail={contactEmail}
                   />
-                </div>
-
-                <div className="mt-8">
-                  <AuthorCard author={article.authorDetail} />
                 </div>
 
                 <ArticleComments
